@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import DepthContours from '@/components/public/DepthContours.vue'
 import SiteLink from '@/components/public/SiteLink.vue'
+import { openCookieSettings } from '@/cookieConsent.js'
 
 const user = computed(() => usePage().props.auth?.user)
 const year = new Date().getFullYear()
@@ -25,6 +26,7 @@ const columns = computed(() => [
       { label: 'Impressum', href: '/impressum' },
       { label: 'Datenschutz', href: '/privacy-policy' },
       { label: 'Nutzungsbedingungen', href: '/terms-of-service' },
+      { label: 'Cookie-Einstellungen', action: openCookieSettings },
     ],
   },
   {
@@ -61,8 +63,10 @@ const columns = computed(() => [
         <nav v-for="col in columns" :key="col.title" :class="col.span" :aria-label="col.title">
           <h2 class="font-log text-[11px] uppercase tracking-[0.2em] text-(--paper)/45">{{ col.title }}</h2>
           <ul class="mt-4 space-y-2.5">
-            <li v-for="link in col.links" :key="link.href">
-              <SiteLink :href="link.href" class="text-(--paper)/75 transition hover:text-white">{{ link.label }}</SiteLink>
+            <li v-for="link in col.links" :key="link.label">
+              <button v-if="link.action" type="button" class="cursor-pointer text-(--paper)/75 transition hover:text-white"
+                @click="link.action">{{ link.label }}</button>
+              <SiteLink v-else :href="link.href" class="text-(--paper)/75 transition hover:text-white">{{ link.label }}</SiteLink>
             </li>
           </ul>
         </nav>

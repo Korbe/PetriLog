@@ -24,29 +24,19 @@
                             <p class="text-neutral-400 text-sm leading-relaxed">
                                 Mit deiner Zustimmung nutzen wir Google Analytics, um zu verstehen, wie PetriLog genutzt wird. PetriLog funktioniert auch vollständig, wenn du ablehnst.
                             </p>
+                            <p v-if="current" class="mt-2 text-sm text-neutral-300">
+                                Deine aktuelle Wahl: <strong>{{ current === 'accepted' ? 'Akzeptiert' : 'Abgelehnt' }}</strong>
+                            </p>
                         </div>
 
                     </div>
 
-                    <!-- Buttons -->
-                    <div class="flex flex-col sm:flex-row gap-3">
-
-                       <!-- Reject -->
-                        <button @click="reject"
-                            class="flex-1 border border-neutral-700 text-neutral-300 py-3 rounded-xl hover:border-neutral-500 transition">
-                            Ablehnen
+                    <!-- Buttons: bewusst identisch gestaltet, damit keine Auswahl hervorgehoben wird -->
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <button v-for="choice in choices" :key="choice.label" type="button" @click="choice.action"
+                            class="flex-1 rounded-xl bg-primary-500 px-4 py-3 text-base font-medium text-white shadow-sm transition hover:bg-primary-600">
+                            {{ choice.label }}
                         </button>
-
-                        <!-- Accept -->
-                        <button @click="accept"
-                            class="flex-1 transition px-4 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-500 hover:bg-primary-600 sm:px-8
-                            
-                            ">
-                            Akzeptieren
-                        </button>
-
- 
-
                     </div>
 
                     <!-- Footer -->
@@ -62,29 +52,51 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { initAnalytics } from '@/google.js'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { initAnalytics, removeAnalytics } from '@/google.js'
+import { getConsent, saveConsent, onOpenCookieSettings } from '@/cookieConsent.js'
 
 const visible = ref(false)
+const current = ref(null)
+
+const choices = [
+    { label: 'Ablehnen', action: reject },
+    { label: 'Akzeptieren', action: accept },
+]
+
+let stopListening = null
 
 onMounted(() => {
-    const consent = localStorage.getItem('cookie-consent')
+    current.value = getConsent()
 
-    if (consent === 'accepted') {
+    if (current.value === 'accepted') {
         initAnalytics()
-    } else if (!consent) {
+    } else if (!current.value) {
         visible.value = true
     }
+
+    stopListening = onOpenCookieSettings(() => {
+        current.value = getConsent()
+        visible.value = true
+    })
 })
 
+onBeforeUnmount(() => stopListening?.())
+
 function accept() {
-    localStorage.setItem('cookie-consent', 'accepted')
-    initAnalytics();
+    saveConsent('accepted')
+    initAnalytics()
     visible.value = false
 }
 
 function reject() {
-    localStorage.setItem('cookie-consent', 'rejected')
+    const withdrawn = getConsent() === 'accepted'
+
+    saveConsent('rejected')
+    removeAnalytics()
     visible.value = false
+
+    // Ein bereits geladenes Analytics-Script lässt sich nur durch Neuladen vollständig entfernen.
+    if (withdrawn) window.location.reload()
 }
 </script>

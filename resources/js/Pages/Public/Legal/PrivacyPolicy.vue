@@ -1,7 +1,7 @@
 <template>
     <Head title="Datenschutzerklärung" />
 
-    <LegalPage :sections="sections" updated="Oktober 2026">
+    <LegalPage :sections="sections" updated="Dezember 2026">
         <template #title>Datenschutz&shy;erklärung</template>
         <template #intro>
             Der Schutz deiner persönlichen Daten ist uns wichtig. Diese Erklärung informiert dich über Art, Umfang und
@@ -50,8 +50,13 @@
             </p>
             <p>
                 Lehnst du im Cookie-Banner ab, wird Google Analytics nicht geladen; alle Funktionen von PetriLog stehen dir
-                trotzdem vollständig zur Verfügung. Deine Wahl kannst du jederzeit über die Löschung der Browserdaten
-                zurücksetzen.
+                trotzdem vollständig zur Verfügung. Deine Wahl kannst du jederzeit mit Wirkung für die Zukunft ändern oder
+                widerrufen – hier oder über „Cookie-Einstellungen“ ganz unten auf jeder öffentlichen Seite. Beim Widerruf
+                werden die Cookies von Google Analytics gelöscht.
+            </p>
+            <p>
+                <button type="button" class="cursor-pointer font-medium underline underline-offset-4"
+                    @click="openCookieSettings">Cookie-Einstellungen öffnen</button>
             </p>
             <p>
                 Für die Darstellung der Schriftarten nutzen wir <strong>Bunny Fonts</strong> (Anbieter: BunnyWay d.o.o.,
@@ -128,6 +133,7 @@
 import { Head } from '@inertiajs/vue3';
 import LegalPage from '@/components/public/LegalPage.vue';
 import LegalSection from '@/components/public/LegalSection.vue';
+import { openCookieSettings } from '@/cookieConsent.js';
 
 const sections = [
     { id: 'verantwortlicher', title: 'Verantwortlicher' },
